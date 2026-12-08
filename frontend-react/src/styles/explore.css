@@ -236,3 +236,109 @@
     .dest-hero h1 { font-size: 32px; }
     .facts { grid-template-columns: 1fr; }
 }
+
+/* Compact Explore and Destination pages */
+
+.page-heading h1 {
+    font-size: 28px;
+}
+
+.page-heading p {
+    font-size: 14px;
+}
+
+.filters {
+    padding: 14px;
+    margin-top: 20px;
+}
+
+.filters input,
+.filters select {
+    font-size: 13px;
+    padding: 9px 12px;
+}
+
+.chip {
+    font-size: 12px;
+    padding: 6px 12px;
+}
+
+.dest-body {
+    padding: 14px;
+}
+
+.dest-body h3 {
+    font-size: 18px;
+}
+
+.dest-place,
+.dest-desc {
+    font-size: 13px;
+}
+
+.dest-actions .btn {
+    font-size: 13px;
+    padding: 9px 10px;
+}
+
+/* Destination details */
+
+.dest-hero {
+    padding: 32px 30px;
+}
+
+.dest-hero h1 {
+    font-size: 32px;
+}
+
+.dest-hero p {
+    font-size: 15px;
+}
+
+.dest-hero-emoji {
+    font-size: 64px;
+}
+
+.panel {
+    padding: 20px;
+    font-size: 14px;
+}
+
+.panel h2 {
+    font-size: 19px;
+}
+
+.panel p {
+    font-size: 14px;
+}
+
+.fact strong {
+    font-size: 14px;
+}
+
+.day-title {
+    font-size: 14px;
+}
+
+.activity strong {
+    font-size: 14px;
+}
+
+.activity span.desc {
+    font-size: 13px;
+}
+
+.side-card .btn {
+    font-size: 13px;
+    padding: 11px;
+}
+
+@media (max-width: 600px) {
+    .dest-hero {
+        padding: 24px 18px;
+    }
+
+    .dest-hero h1 {
+        font-size: 26px;
+    }
+}

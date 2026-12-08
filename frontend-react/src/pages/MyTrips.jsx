@@ -29,9 +29,11 @@ function Card({ trip, status }) {
           </div>
         </div>
       </Link>
-      <Link className="trip-edit" to={`/trips/${trip.id}/edit`}>
-        Edit trip
-      </Link>
+      {status !== "Completed" && (
+  <Link className="trip-edit" to={`/trips/${trip.id}/edit`}>
+    Edit trip
+  </Link>
+)}
     </article>
   );
 }
