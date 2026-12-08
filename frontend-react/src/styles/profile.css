@@ -1,0 +1,185 @@
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    max-width: 700px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e8ebf0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(30, 50, 80, 0.05);
+}
+
+.profile-photo {
+    flex: 0 0 auto;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #d9e1ef;
+    color: #23406e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 600;
+}
+
+.profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-details h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: #17233c;
+}
+
+.profile-email {
+    margin: 0 0 18px;
+    color: #7b8493;
+    font-size: 15px;
+    word-break: break-all;
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.photo-btn {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.photo-btn.primary {
+    background: #1764e8;
+    border: 1px solid #1764e8;
+    color: #ffffff;
+}
+
+.photo-btn.primary:hover {
+    background: #1259d0;
+}
+
+.photo-btn.danger {
+    background: #ffffff;
+    border: 1px solid #d93636;
+    color: #d93636;
+}
+
+.photo-btn.danger:hover {
+    background: #fdecec;
+}
+
+.photo-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.photo-status {
+    min-height: 18px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: #2e8b57;
+}
+
+.photo-status.error {
+    color: #d93636;
+}
+
+.photo-hint {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #7b8493;
+}
+
+@media (max-width: 600px) {
+
+    .profile-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-actions {
+        justify-content: center;
+    }
+
+}
+
+/* ================================
+   "Are you sure?" box (ConfirmDialog component)
+   Same look as the one in your old api.js
+================================ */
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 35, 60, 0.35);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100000;
+}
+
+.confirm-box {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 26px 28px;
+    border-radius: 14px;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 12px 36px rgba(18, 59, 120, 0.25);
+    text-align: center;
+}
+
+.confirm-box p {
+    margin: 0 0 22px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #17233c;
+    line-height: 1.5;
+}
+
+.confirm-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.confirm-buttons button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.confirm-cancel {
+    background: #edf0f4;
+    color: #17233c;
+}
+
+.confirm-ok {
+    background: #123b78;
+    color: #ffffff;
+}
+
+.confirm-ok:hover {
+    background: #0c2d60;
+}

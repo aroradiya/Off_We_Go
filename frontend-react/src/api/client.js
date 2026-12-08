@@ -37,18 +37,23 @@ export function clearSession() {
 // Sends a request to the backend.
 // Returns the JSON reply, or throws an Error with a readable message.
 export async function request(path, options = {}) {
-  const headers = { "Content-Type": "application/json" };
+  // A file upload is sent as FormData: the browser sets the right Content-Type by itself
+  const isFormData = options.body instanceof FormData;
+  const headers = isFormData ? {} : { "Content-Type": "application/json" };
 
   // JWT: if we have a token, send it with every request
   const token = getToken();
   if (token) headers.Authorization = "Bearer " + token;
+
+  let body;
+  if (options.body) body = isFormData ? options.body : JSON.stringify(options.body);
 
   let response;
   try {
     response = await fetch(API_BASE + path, {
       method: options.method || "GET",
       headers,
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body,
     });
   } catch {
     throw new Error("Unable to connect to the server. Is the backend running?");
@@ -110,3 +115,66 @@ export async function getDestination(slug) {
   const data = await request("/destinations/" + encodeURIComponent(slug));
   return data.destination;
 }
+
+// ---------- profile picture (Profile page) ----------
+
+// Both functions return the updated user, so the page can show it straight away.
+export async function uploadAvatar(file) {
+  const formData = new FormData();
+  formData.append("avatar", file); // "avatar" is the field name the backend expects
+  const data = await request("/auth/me/avatar", { method: "PUT", body: formData });
+  return data.user;
+}
+
+export async function deleteAvatar() {
+  const data = await request("/auth/me/avatar", { method: "DELETE" });
+  return data.user;
+}
+
+// ---------- trips (Dashboard) ----------
+
+// 50000 -> "₹50,000"
+function formatMoney(amount, currency) {
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return currency + " " + amount;
+  }
+}
+
+// The database stores a trip one way; the pages want it another way. Converted once, here.
+function toPageTrip(trip) {
+  const budgetAmount = trip.budget && trip.budget.amount > 0 ? trip.budget.amount : 0;
+  const currency = (trip.budget && trip.budget.currency) || "INR";
+
+  return {
+    id: trip._id,
+    destination: trip.destination,
+    startDate: String(trip.startDate).slice(0, 10), // "2026-12-20"
+    endDate: String(trip.endDate).slice(0, 10),
+    adults: trip.adults != null ? trip.adults : 1,
+    children: trip.children != null ? trip.children : 0,
+    budgetAmount,
+    currency,
+    // the amount if there is one, otherwise the old range text
+    budget: budgetAmount > 0 ? formatMoney(budgetAmount, currency) : trip.budgetRange || "",
+    interests: trip.interests || [],
+    notes: trip.notes || "",
+    coverUrl: (trip.coverImage && trip.coverImage.url) || "",
+    itinerary: trip.itinerary || [],
+  };
+}
+
+export async function getTrips() {
+  const data = await request("/trips");
+  return data.trips.map(toPageTrip);
+}
+
+// ---------- weather (trip cards) ----------
+
+export const getWeather = (destination) =>
+  request("/weather?destination=" + encodeURIComponent(destination));

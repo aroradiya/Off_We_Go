@@ -1,0 +1,49 @@
+/* Small extras the Dashboard page needs that your old dashboard.css did not have */
+
+.dash-state {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    color: #64748b;
+}
+
+.dash-state p {
+    margin: 0 0 12px;
+}
+
+.dash-state p:last-child {
+    margin-bottom: 0;
+}
+
+.dash-retry {
+    display: inline-block;
+    border: none;
+    background: #123b78;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dash-retry:hover {
+    background: #0c2d60;
+}
+
+/* the line that appears under the "Surprise Me" button */
+.surprise-result {
+    margin-top: 16px;
+    font-size: 15px;
+}
+
+.surprise-result a {
+    margin-left: 6px;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+}

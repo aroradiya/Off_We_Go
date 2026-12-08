@@ -28,6 +28,13 @@ export function AuthProvider({ children }) {
     setUser(fresh);
   }, []);
 
+  // Used after the profile picture changes: the server already sent back the new user,
+  // so we just store it. The sidebar avatar updates by itself.
+  const updateUser = useCallback((newUser) => {
+    api.saveUser(newUser);
+    setUser(newUser);
+  }, []);
+
   // client.js fires this event whenever the server says 401, so we log out
   useEffect(() => {
     window.addEventListener("offwego:unauthorized", logout);
@@ -36,8 +43,8 @@ export function AuthProvider({ children }) {
 
   // Everything components can read through useAuth()
   const value = useMemo(
-    () => ({ token, user, isLoggedIn: Boolean(token && user), login, logout, refreshUser }),
-    [token, user, login, logout, refreshUser]
+    () => ({ token, user, isLoggedIn: Boolean(token && user), login, logout, refreshUser, updateUser }),
+    [token, user, login, logout, refreshUser, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

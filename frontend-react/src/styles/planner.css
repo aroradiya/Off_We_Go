@@ -1,0 +1,33 @@
+.planner { max-width: 1000px; margin: 0 auto; padding: 35px 25px 70px; color: #082653; }
+.planner .planner-heading { text-align: center; margin-bottom: 30px; }
+.planner .steps { display: flex; justify-content: space-around; margin-bottom: 30px; }
+.planner .step { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; color: #536987; cursor: pointer; }
+.planner .step span { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #e7edf6; }
+.planner .step.done { color: #1764e8; }
+.planner .step.done span { background: #1764e8; color: #fff; }
+.planner .planner-section { background: #fff; border: 1px solid #dce4ef; border-radius: 15px; padding: 30px; margin-bottom: 30px; scroll-margin-top: 20px; }
+.planner h2 { margin-bottom: 20px; }
+.planner h3 { font-size: 17px; margin: 20px 0 10px; }
+.planner label { display: block; font-weight: 600; margin: 15px 0 8px; }
+.planner input, .planner textarea { width: 100%; padding: 12px 15px; border: 1px solid #d7e0ec; border-radius: 9px; font: inherit; }
+.planner .suggestion { display: block; width: 100%; text-align: left; padding: 11px 15px; border: 1px solid #dce4ef; background: #fff; cursor: pointer; }
+.planner .popular { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.planner .popular-card { text-align: left; background: #fff; border: 2px solid #dce4ef; border-radius: 11px; overflow: hidden; padding: 0 0 10px; cursor: pointer; }
+.planner .popular-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+.planner .popular-card strong, .planner .popular-card span { display: block; padding: 4px 12px 0; }
+.planner .popular-card.selected { border-color: #1764e8; }
+.planner .summary { margin-top: 20px; padding: 14px 16px; background: #f3f7ff; border-radius: 8px; }
+.planner .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.planner .traveller-row { display: flex; justify-content: space-between; align-items: center; border: 1px solid #e0e6ef; border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; }
+.planner .traveller-row h3 { margin: 0; }
+.planner .counter { display: flex; align-items: center; gap: 18px; }
+.planner .counter button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #d4ddea; background: #fff; color: #1764e8; font-size: 20px; cursor: pointer; }
+.planner .counter button:disabled { opacity: 0.4; cursor: default; }
+.planner .interests { display: flex; flex-wrap: wrap; gap: 12px; }
+.planner .interest { padding: 10px 16px; border-radius: 22px; border: 1px solid #d8e1ed; background: #fff; cursor: pointer; }
+.planner .interest.selected { background: #eaf1ff; border-color: #1764e8; color: #1764e8; font-weight: 600; }
+.planner .planner-error { color: #d32f2f; margin-top: 12px; }
+.planner .buttons { display: flex; justify-content: space-between; margin-top: 25px; }
+.planner .buttons button { padding: 12px 20px; border-radius: 8px; border: 1px solid #d7e0ec; background: #fff; font-weight: 600; cursor: pointer; }
+.planner .buttons .primary { margin-left: auto; background: #1764e8; border-color: #1764e8; color: #fff; }
+.planner .buttons .primary:disabled { opacity: 0.6; }
