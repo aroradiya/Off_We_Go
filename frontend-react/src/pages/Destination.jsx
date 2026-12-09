@@ -4,6 +4,7 @@ import { getDestination, getDestinations } from "../api/client";
 import usePageStyles from "../hooks/usePageStyles";
 import exploreCss from "../styles/explore.css?inline";
 import { destEmoji, destGradient, planTripPath } from "../utils/destination";
+import WishlistButton from "../components/WishlistButton";
 
 // "You may also like": the other destinations that share the most tags with this one
 function pickSimilar(current, catalog) {
@@ -145,6 +146,7 @@ export default function Destination() {
             <h2>Ready to go?</h2>
             <p>Pick your dates and budget, and we will build the itinerary.</p>
             <Link className="btn btn-primary" to={planTripPath(d)}>Plan a trip to {d.name}</Link>
+            <WishlistButton slug={d.slug} name={d.name} variant="full" />
             <Link className="btn btn-outline" to="/explore">← All destinations</Link>
           </section>
 

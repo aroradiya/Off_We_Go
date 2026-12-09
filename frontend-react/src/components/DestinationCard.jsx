@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { destEmoji, destGradient, planTripPath } from "../utils/destination";
+import WishlistButton from "./WishlistButton";
 
-// One card in the Explore grid. It receives one destination and just draws it.
+// One card in the Explore grid (and on the Wishlist page). It receives one destination and just draws it.
 export default function DestinationCard({ destination }) {
   const navigate = useNavigate();
   const place = [destination.region, destination.country].filter(Boolean).join(", ");
@@ -12,6 +13,7 @@ export default function DestinationCard({ destination }) {
     <article className="dest-card" onClick={() => navigate(detailPath)}>
       <div className="dest-cover" style={{ background: destGradient(destination.slug) }}>
         {destEmoji(destination)}
+        <WishlistButton slug={destination.slug} name={destination.name} />
       </div>
 
       <div className="dest-body">
