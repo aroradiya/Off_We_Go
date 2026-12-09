@@ -5,6 +5,7 @@ const Booking = require("../models/Booking");
 const { protect } = require("../middleware/authmid");
 const { uploadDocument } = require("../middleware/upload");
 const { uploadBuffer, deleteFile } = require("../config/cloudinary");
+const { rejectIfCompleted } = require("../utils/tripState");
 
 // mergeParams lets this router see :tripId from the path it is mounted on
 const router = express.Router({ mergeParams: true });
@@ -40,7 +41,7 @@ function handleError(error, res) {
 // The trip must belong to the logged-in user. Someone else's trip looks the same as a missing one.
 async function findOwnTrip(req) {
     if (!mongoose.isValidObjectId(req.params.tripId)) return null;
-    return Trip.findOne({ _id: req.params.tripId, user: req.user._id }).select("_id");
+    return Trip.findOne({ _id: req.params.tripId, user: req.user._id }).select("_id endDate");
 }
 
 async function findOwnBooking(req, trip) {
@@ -61,6 +62,7 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });
+    if (rejectIfCompleted(trip, res)) return; // no new bookings on a completed trip
 
     try {
         const booking = await Booking.create({ ...pickAllowed(req.body), user: req.user._id, trip: trip._id });
@@ -74,6 +76,7 @@ router.post("/", async (req, res) => {
 router.put("/:bookingId", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });
+    if (rejectIfCompleted(trip, res)) return; // bookings of a completed trip cannot be edited
 
     const booking = await findOwnBooking(req, trip);
     if (!booking) return res.status(404).json({ message: "Booking not found" });
@@ -88,6 +91,7 @@ router.put("/:bookingId", async (req, res) => {
 });
 
 // PUT /api/trips/:tripId/bookings/:bookingId/document  -> attach or replace the document of a booking
+// (allowed on completed trips too: invoices and receipts can arrive later)
 router.put("/:bookingId/document", uploadDocument("document"), async (req, res) => {
     try {
         const trip = await findOwnTrip(req);
@@ -162,6 +166,7 @@ router.delete("/:bookingId/document", async (req, res) => {
 router.delete("/:bookingId", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });
+    if (rejectIfCompleted(trip, res)) return; // bookings of a completed trip cannot be deleted one by one
 
     const booking = await findOwnBooking(req, trip);
     if (!booking) return res.status(404).json({ message: "Booking not found" });

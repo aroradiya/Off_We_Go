@@ -15,9 +15,10 @@ async function loadPlans(destinationName) {
   }
 }
 
-export default function ItineraryPanel({ trip }) {
-  // null = "not ready yet" (a brand new trip still has to get its suggested plan)
-  const needsPlan = trip.itinerary.length === 0;
+export default function ItineraryPanel({ trip, readOnly = false }) {
+  // null = "not ready yet" (a brand new trip still has to get its suggested plan).
+  // A completed (read-only) trip never gets a new plan built and saved: it just shows what it has.
+  const needsPlan = !readOnly && trip.itinerary.length === 0;
   const [days, setDays] = useState(needsPlan ? null : trip.itinerary);
   const [status, setStatus] = useState({ text: "", isError: false });
   const [askReset, setAskReset] = useState(false);
@@ -60,6 +61,7 @@ export default function ItineraryPanel({ trip }) {
 
   // Every change: show it straight away, then save it
   function change(nextDays) {
+    if (readOnly) return; // completed trips cannot be changed
     setDays(nextDays);
     persist(nextDays);
   }
@@ -78,19 +80,26 @@ export default function ItineraryPanel({ trip }) {
       <div className="section-heading section-heading-row">
         <div>
           <h2>Your Itinerary</h2>
-          <p>A day-by-day plan for your trip. Add, edit, remove or reorder activities.</p>
+          <p>
+            {readOnly
+              ? "The day-by-day plan of this trip, kept as a record."
+              : "A day-by-day plan for your trip. Add, edit, remove or reorder activities."}
+          </p>
         </div>
 
-        <div className="itinerary-tools">
-          <span className={"itinerary-status" + (status.isError ? " error" : "")}>{status.text}</span>
-          <button type="button" className="reset-itinerary-btn" onClick={() => setAskReset(true)}>
-            ↺ Reset to suggested plan
-          </button>
-        </div>
+        {!readOnly && (
+          <div className="itinerary-tools">
+            <span className={"itinerary-status" + (status.isError ? " error" : "")}>{status.text}</span>
+            <button type="button" className="reset-itinerary-btn" onClick={() => setAskReset(true)}>
+              ↺ Reset to suggested plan
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="itinerary-container">
         {days === null && <p>Building your suggested plan...</p>}
+        {readOnly && days.length === 0 && <p className="empty-day">No itinerary was saved for this trip.</p>}
 
         {days?.map((day, index) => (
           <DayCard
@@ -98,6 +107,7 @@ export default function ItineraryPanel({ trip }) {
             day={day}
             dayIndex={index}
             dateText={dayLabel(trip.startDate, index)}
+            readOnly={readOnly}
             onChange={(nextDay) => changeDay(index, nextDay)}
           />
         ))}

@@ -9,12 +9,17 @@ import exploreCss from "../styles/explore.css?inline";
 export default function Wishlist() {
   usePageStyles([exploreCss]); // the cards and boxes are styled in explore.css
 
-  const { slugs } = useWishlist();
+  const { slugs, loaded, failed, refresh } = useWishlist();
 
   const [catalog, setCatalog] = useState([]);
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
   const [errorText, setErrorText] = useState("");
   const [reloadKey, setReloadKey] = useState(0); // add 1 to load again
+
+  // Opening this page asks the database for the newest wishlist (it may have changed on another device)
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,6 +44,7 @@ export default function Wishlist() {
   function retry() {
     setStatus("loading");
     setReloadKey((key) => key + 1);
+    refresh();
   }
 
   // Newest saved first. A saved slug that is no longer in the catalog is simply skipped.
@@ -46,6 +52,9 @@ export default function Wishlist() {
     .reverse()
     .map((slug) => catalog.find((item) => item.slug === slug))
     .filter(Boolean);
+
+  const loading = status === "loading" || (!loaded && !failed);
+  const hasError = status === "error" || (failed && slugs.length === 0);
 
   return (
     <section className="dashboard-content">
@@ -55,17 +64,17 @@ export default function Wishlist() {
       </div>
 
       <div className="dest-grid" style={{ marginTop: 26 }}>
-        {status === "loading" && <div className="state-box">Loading your wishlist...</div>}
+        {loading && !hasError && <div className="state-box">Loading your wishlist...</div>}
 
-        {status === "error" && (
+        {hasError && (
           <div className="state-box">
             <h3>Could not load your wishlist</h3>
-            <p>{errorText}</p>
+            <p>{errorText || "Please check your connection and try again."}</p>
             <button type="button" className="btn btn-primary" onClick={retry}>Try again</button>
           </div>
         )}
 
-        {status === "ready" && saved.length === 0 && (
+        {!loading && !hasError && saved.length === 0 && (
           <div className="state-box">
             <h3>♡ Your wishlist is empty</h3>
             <p>Tap the heart on any destination to save it here.</p>
@@ -73,7 +82,7 @@ export default function Wishlist() {
           </div>
         )}
 
-        {status === "ready" && saved.map((item) => <DestinationCard key={item.slug} destination={item} />)}
+        {!loading && !hasError && saved.map((item) => <DestinationCard key={item.slug} destination={item} />)}
       </div>
     </section>
   );

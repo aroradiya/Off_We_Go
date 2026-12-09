@@ -2,7 +2,8 @@ import { useRef } from "react";
 import { BOOKING_TYPES, STATUS_LABELS, formatDay, formatMoney } from "../utils/bookings";
 
 // One booking. It only draws it; the panel decides what the buttons actually do.
-export default function BookingCard({ booking, busy, onEdit, onDelete, onAttach, onRemoveDocument }) {
+// readOnly = the booking belongs to a completed trip: no edit or delete, but documents can still be managed.
+export default function BookingCard({ booking, busy, readOnly = false, onEdit, onDelete, onAttach, onRemoveDocument }) {
   const info = BOOKING_TYPES[booking.type] || BOOKING_TYPES.other;
   const fileInput = useRef(null);
 
@@ -55,8 +56,12 @@ export default function BookingCard({ booking, busy, onEdit, onDelete, onAttach,
           <button type="button" className="icon-btn" disabled={busy} title={hasDocument ? "Replace document" : "Attach document"} onClick={() => fileInput.current.click()}>
             {busy ? "…" : "📎"}
           </button>
-          <button type="button" className="icon-btn" disabled={busy} title="Edit" onClick={onEdit}>✎</button>
-          <button type="button" className="icon-btn" disabled={busy} title="Delete" onClick={onDelete}>✕</button>
+          {!readOnly && (
+            <>
+              <button type="button" className="icon-btn" disabled={busy} title="Edit" onClick={onEdit}>✎</button>
+              <button type="button" className="icon-btn" disabled={busy} title="Delete" onClick={onDelete}>✕</button>
+            </>
+          )}
         </div>
       </div>
     </div>

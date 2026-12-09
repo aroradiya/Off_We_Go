@@ -28,6 +28,24 @@ export function upcomingTrips(trips) {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
+// "Completed" once the end date has passed, "Ongoing" from the start date to the end date
+// (both days included), otherwise "Upcoming".
+export function tripStatus(trip) {
+  const today = todayString();
+  if (trip.endDate < today) return "Completed";
+  if (trip.startDate <= today) return "Ongoing";
+  return "Upcoming";
+}
+
+// Trips that are happening now or still to come, soonest first.
+// A trip that is already running started earliest, so it naturally comes first.
+export function currentTrips(trips) {
+  const today = todayString();
+  return trips
+    .filter((trip) => trip.endDate >= today)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
 // The weather code from the backend (WMO style) -> an emoji and a short word
 export function weatherInfo(code) {
   if (code === 0) return { icon: "☀️", label: "Clear" };

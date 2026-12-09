@@ -178,3 +178,16 @@ export async function getTrips() {
 
 export const getWeather = (destination) =>
   request("/weather?destination=" + encodeURIComponent(destination));
+
+// ---------- wishlist (saved destinations, stored in the database per user) ----------
+
+// -> ["goa", "manali"]  (the slugs of the saved destinations, oldest first)
+export async function getWishlist() {
+  const data = await request("/wishlist");
+  return data.slugs;
+}
+
+export const addToWishlist = (slug) => request("/wishlist", { method: "POST", body: { slug } });
+
+export const removeFromWishlist = (slug) =>
+  request("/wishlist/" + encodeURIComponent(slug), { method: "DELETE" });

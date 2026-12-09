@@ -83,6 +83,9 @@ export default function Bookings() {
   );
   const showPastNormally = pastTripIds.has(tripFilter);
 
+  // Completed trips are read-only, so only the other trips can receive a new booking
+  const openTrips = useMemo(() => orderedTrips.filter((trip) => !pastTripIds.has(trip.id)), [orderedTrips, pastTripIds]);
+
   const currentMatching = useMemo(
     () => (showPastNormally ? matching : matching.filter((booking) => !pastTripIds.has(booking.tripId))),
     [matching, pastTripIds, showPastNormally]
@@ -130,8 +133,8 @@ export default function Bookings() {
   function openAdd() {
     setEditing(null);
     setMessage("");
-    // start with the trip picked in the filter, otherwise the first one
-    setAddTripId(tripFilter || orderedTrips[0]?.id || "");
+    // start with the trip picked in the filter (if it can take bookings), otherwise the first open trip
+    setAddTripId(openTrips.some((trip) => trip.id === tripFilter) ? tripFilter : openTrips[0]?.id || "");
     setAdding(true);
   }
 
@@ -195,6 +198,7 @@ export default function Bookings() {
         category={CATEGORIES.find((item) => item.key === categoryOf(booking))}
         tripName={tripNames[booking.tripId] || "Trip"}
         busy={busyId === booking.id}
+        readOnly={pastTripIds.has(booking.tripId)}
         onEdit={() => openEdit(booking)}
         onAttach={(file) => run(booking.id, () => attachDocument(booking, file))}
         onDelete={() =>
@@ -223,7 +227,13 @@ export default function Bookings() {
           <p>All your travel reservations, organized in one place.</p>
         </div>
 
-        <button type="button" className="new-trip-btn" disabled={!ready || trips.length === 0} onClick={openAdd}>
+        <button
+          type="button"
+          className="new-trip-btn"
+          disabled={!ready || openTrips.length === 0}
+          title={ready && trips.length > 0 && openTrips.length === 0 ? "All your trips are completed, so no bookings can be added" : undefined}
+          onClick={openAdd}
+        >
           <span>+</span>
           Add Booking
         </button>
@@ -295,12 +305,12 @@ export default function Bookings() {
 
           <FormMessage>{message}</FormMessage>
 
-          {adding && (
+          {adding && openTrips.length > 0 && (
             <div className="bk-add">
               <label className="bk-add-trip">
                 <span>Add this booking to which trip?</span>
                 <select value={addTripId} onChange={(event) => setAddTripId(event.target.value)}>
-                  {orderedTrips.map((trip) => (
+                  {openTrips.map((trip) => (
                     <option key={trip.id} value={trip.id}>
                       {trip.destination} ({formatDate(trip.startDate)} - {formatDate(trip.endDate)})
                     </option>

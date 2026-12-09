@@ -6,6 +6,7 @@ const Booking = require("../models/Booking");
 const { protect } = require("../middleware/authmid");
 const { uploadImage } = require("../middleware/upload");
 const { uploadBuffer, deleteFile } = require("../config/cloudinary");
+const { rejectIfCompleted } = require("../utils/tripState");
 
 const router = express.Router();
 
@@ -75,6 +76,7 @@ router.get("/:id", async (req, res) => {
 router.put("/:id", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });
+    if (rejectIfCompleted(trip, res)) return; // completed trips are read-only
 
     try {
         const changes = pickAllowed(req.body);
@@ -124,6 +126,7 @@ function cleanDay(day) {
 router.put("/:id/itinerary", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });
+    if (rejectIfCompleted(trip, res)) return; // completed trips are read-only
 
     const days = req.body.itinerary;
     if (!Array.isArray(days) || days.length > MAX_TRIP_DAYS) {
@@ -147,6 +150,8 @@ router.put("/:id/cover", uploadImage("cover"), async (req, res) => {
         if (!trip) {
             return res.status(404).json({ message: "Trip not found" });
         }
+
+        if (rejectIfCompleted(trip, res)) return; // completed trips are read-only
 
         if (!req.file) {
             return res.status(400).json({ message: "Please select a cover image" });
@@ -179,7 +184,7 @@ router.put("/:id/cover", uploadImage("cover"), async (req, res) => {
     }
 });
 
-// DELETE /api/trips/:id  -> delete one of my trips
+// DELETE /api/trips/:id  -> delete one of my trips (completed trips can be deleted too)
 router.delete("/:id", async (req, res) => {
     const trip = await findOwnTrip(req);
     if (!trip) return res.status(404).json({ message: "Trip not found" });

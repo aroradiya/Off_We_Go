@@ -7,12 +7,14 @@ import ItineraryPanel from "../components/ItineraryPanel";
 import useBookings from "../hooks/useBookings";
 import usePageStyles from "../hooks/usePageStyles";
 import confirmCss from "../styles/confirm.css?inline";
+import readonlyCss from "../styles/readonly.css?inline";
 import tripCss from "../styles/trip.css?inline";
+import { isTripCompleted } from "../utils/completed";
 import { showBudget, showDate } from "../utils/tripPlan";
 
 export default function TripPage() {
   // confirm.css is the look of the "Are you sure?" box (it was only loaded on the Profile page before)
-  usePageStyles([tripCss, confirmCss]);
+  usePageStyles([tripCss, confirmCss, readonlyCss]);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -87,6 +89,9 @@ export default function TripPage() {
     );
   }
 
+  // A completed trip is a read-only record: it can be viewed and deleted, not changed
+  const completed = isTripCompleted(trip);
+
   return (
     <div className="itinerary-page">
       <Link to="/trips" className="back-link">← Back to My Trips</Link>
@@ -101,17 +106,30 @@ export default function TripPage() {
         <p><strong>Notes:</strong> {trip.notes || "None"}</p>
       </div>
 
+      {completed && (
+        <p className="completed-notice">
+          🕓 This trip has been completed. Its records are preserved here for future reference. You can still add or
+          replace booking documents.
+        </p>
+      )}
+
       <div className="trip-actions">
-        <Link to={`/trips/${trip.id}/edit`} className="edit-trip-btn">✎ Edit trip</Link>
+        {!completed && (
+          <Link to={`/trips/${trip.id}/edit`} className="edit-trip-btn">✎ Edit trip</Link>
+        )}
 
         <button type="button" className="delete-trip-btn" disabled={busy} onClick={() => setAskDelete(true)}>
           🗑 Delete trip
         </button>
 
-        <button type="button" className="cover-trip-btn" disabled={busy} onClick={() => coverInput.current.click()}>
-          🖼 Change cover photo
-        </button>
-        <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleCover} />
+        {!completed && (
+          <>
+            <button type="button" className="cover-trip-btn" disabled={busy} onClick={() => coverInput.current.click()}>
+              🖼 Change cover photo
+            </button>
+            <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handleCover} />
+          </>
+        )}
         <span className="cover-status">{coverStatus}</span>
       </div>
 
@@ -136,17 +154,21 @@ export default function TripPage() {
         {/* Both panels stay mounted and one is hidden, so switching tabs never throws away
             what you have just edited in the itinerary. */}
         <div hidden={tab !== "itinerary"}>
-          <ItineraryPanel trip={trip} />
+          <ItineraryPanel trip={trip} readOnly={completed} />
         </div>
 
         <div hidden={tab !== "bookings"}>
-          <BookingsPanel trip={trip} bookingState={bookingState} />
+          <BookingsPanel trip={trip} bookingState={bookingState} readOnly={completed} />
         </div>
       </section>
 
       <ConfirmDialog
         open={askDelete}
-        message={`Delete your trip to ${trip.destination}? This cannot be undone.`}
+        message={
+          completed
+            ? `Delete your completed trip to ${trip.destination}? Its itinerary, bookings and documents will be removed for good. This cannot be undone.`
+            : `Delete your trip to ${trip.destination}? This cannot be undone.`
+        }
         confirmText="Yes, delete"
         onConfirm={handleDelete}
         onCancel={() => setAskDelete(false)}

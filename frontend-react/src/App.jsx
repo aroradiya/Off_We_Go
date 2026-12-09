@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Bookings from "./pages/Bookings";
 import Dashboard from "./pages/Dashboard";
 import Destination from "./pages/Destination";
 import Explore from "./pages/Explore";
@@ -12,7 +13,6 @@ import MyTrips from "./pages/MyTrips";
 import TripPage from "./pages/TripPage";
 import TripPlanner from "./pages/TripPlanner";
 import Wishlist from "./pages/Wishlist";
-import Bookings from "./pages/Bookings";
 
 // The "map" of the website: which URL shows which page.
 export default function App() {

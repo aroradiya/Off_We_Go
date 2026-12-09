@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getWeather } from "../api/client";
-import { formatDate, todayString, weatherLine } from "../utils/trips";
+import { formatDate, todayString, tripStatus, weatherLine } from "../utils/trips";
 
 const FALLBACK_COVER =
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=700&q=85";
@@ -9,6 +9,7 @@ const FALLBACK_COVER =
 // One trip on the dashboard. It receives a trip and fetches its own weather line.
 export default function TripCard({ trip }) {
   const [weather, setWeather] = useState("");
+  const status = tripStatus(trip); // "Ongoing", "Upcoming" or "Completed"
 
   useEffect(() => {
     // no point showing weather for a trip that is already over
@@ -31,7 +32,13 @@ export default function TripCard({ trip }) {
     <Link className="trip-card" to={"/trips/" + trip.id}>
       <div className="trip-image">
         <img src={trip.coverUrl || FALLBACK_COVER} alt={trip.destination} />
-        <span className="trip-status">Upcoming</span>
+        {/* an ongoing trip gets a soft green badge so it stands out */}
+        <span
+          className="trip-status"
+          style={status === "Ongoing" ? { background: "#e2f5e9", color: "#1f7a45", fontWeight: 600 } : undefined}
+        >
+          {status}
+        </span>
       </div>
 
       <div className="trip-info">

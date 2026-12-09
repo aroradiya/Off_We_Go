@@ -4,6 +4,7 @@ import { getDestinations } from "../api/client";
 import { createTrip, getTrip, updateTrip } from "../api/trips";
 import usePageStyles from "../hooks/usePageStyles";
 import plannerCss from "../styles/planner.css?inline";
+import { isTripCompleted } from "../utils/completed";
 
 const STEPS = ["Destination", "Dates", "Travellers", "Preferences"];
 
@@ -92,6 +93,13 @@ export default function TripPlanner() {
     getTrip(id)
       .then((trip) => {
         if (!active) return;
+
+        // a completed trip is a read-only record, so it cannot be opened for editing
+        if (isTripCompleted(trip)) {
+          setLoadError("This trip has been completed, so its details can no longer be edited. You can still view it from My Trips.");
+          return;
+        }
+
         setForm({
           destination: trip.destination,
           startDate: trip.startDate,

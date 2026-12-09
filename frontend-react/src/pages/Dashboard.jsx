@@ -6,7 +6,7 @@ import { useAuth } from "../context/auth";
 import usePageStyles from "../hooks/usePageStyles";
 import dashboardPageCss from "../styles/dashboard-page.css?inline";
 import { planTripPath } from "../utils/destination";
-import { upcomingTrips } from "../utils/trips";
+import { currentTrips } from "../utils/trips";
 
 // Used only if the catalog cannot be loaded
 const FALLBACK_IDEAS = ["Manali", "Goa", "Dubai", "Paris", "Bali", "Kerala"];
@@ -66,8 +66,9 @@ export default function Dashboard() {
     setIdea({ name, path: planTripPath({ name }) });
   }
 
-  const upcoming = upcomingTrips(trips);
-  const shown = upcoming.slice(0, 3);
+  // ongoing trips first, then the upcoming ones (a trip that has started no longer disappears)
+  const current = currentTrips(trips);
+  const shown = current.slice(0, 3);
 
   return (
     <section className="dashboard-content">
@@ -97,7 +98,7 @@ export default function Dashboard() {
 
         {status === "ready" && shown.length === 0 && (
           <div className="dash-state">
-            <p>{trips.length === 0 ? "You have no trips yet." : "You have no upcoming trips."}</p>
+            <p>{trips.length === 0 ? "You have no trips yet." : "You have no ongoing or upcoming trips."}</p>
             <Link className="dash-retry" to="/trips/new">Plan a trip</Link>
           </div>
         )}

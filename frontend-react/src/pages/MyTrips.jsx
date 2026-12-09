@@ -4,17 +4,26 @@ import { listTrips } from "../api/trips";
 import usePageStyles from "../hooks/usePageStyles";
 import mytripsCss from "../styles/mytrips.css?inline";
 import { showBudget, showDate, todayString } from "../utils/tripPlan";
+import { tripStatus } from "../utils/trips";
 
 const FALLBACK_COVER =
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=700&q=85";
 
-function Card({ trip, status }) {
+function Card({ trip }) {
+  const status = tripStatus(trip); // "Ongoing", "Upcoming" or "Completed"
+
   return (
     <article className="trip-card">
       <Link to={`/trips/${trip.id}`}>
         <div className="trip-image">
           <img src={trip.coverUrl || FALLBACK_COVER} alt={trip.destination} />
-          <span className="trip-status">{status}</span>
+          {/* an ongoing trip gets a soft green badge so it stands out */}
+          <span
+            className="trip-status"
+            style={status === "Ongoing" ? { background: "#e2f5e9", color: "#1f7a45", fontWeight: 600 } : undefined}
+          >
+            {status}
+          </span>
         </div>
         <div className="trip-info">
           <h3>{trip.destination}</h3>
@@ -97,7 +106,7 @@ export default function MyTrips() {
               <h2>{group.title}</h2>
               <div className="trip-grid">
                 {group.items.map((trip) => (
-                  <Card key={trip.id} trip={trip} status={group.status} />
+                  <Card key={trip.id} trip={trip} />
                 ))}
               </div>
             </section>

@@ -5,7 +5,8 @@ import { STATUS_LABELS, formatDay, formatMoney } from "../utils/bookings";
 // One booking on the Bookings page, as a card with two parts ("past" = it belongs to a completed trip, shown muted):
 // the details on top and the labelled action buttons below.
 // It only draws the booking; the page decides what the buttons actually do.
-export default function BookingRow({ booking, category, tripName, past = false, busy, onEdit, onDelete, onAttach, onRemoveDocument }) {
+// readOnly = the booking belongs to a completed trip: no Edit / Delete, but documents can still be managed.
+export default function BookingRow({ booking, category, tripName, past = false, readOnly = false, busy, onEdit, onDelete, onAttach, onRemoveDocument }) {
   const fileInput = useRef(null);
 
   const dates =
@@ -65,8 +66,12 @@ export default function BookingRow({ booking, category, tripName, past = false, 
         <button type="button" className="bk-action" disabled={busy} onClick={() => fileInput.current.click()}>
           {busy ? "Working..." : "📎 Document"}
         </button>
-        <button type="button" className="bk-action" disabled={busy} onClick={onEdit}>✎ Edit</button>
-        <button type="button" className="bk-action danger" disabled={busy} onClick={onDelete}>Delete</button>
+        {!readOnly && (
+          <>
+            <button type="button" className="bk-action" disabled={busy} onClick={onEdit}>✎ Edit</button>
+            <button type="button" className="bk-action danger" disabled={busy} onClick={onDelete}>Delete</button>
+          </>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { budgetSummary, formatMoney, totalsByCurrency } from "../utils/bookings";
 
 // The budget bar + the booked/planned totals at the top of the Bookings tab
-export default function BudgetCard({ tripId, budget, bookings }) {
+export default function BudgetCard({ tripId, budget, bookings, readOnly = false }) {
   const totals = totalsByCurrency(bookings);
 
   return (
@@ -10,8 +10,14 @@ export default function BudgetCard({ tripId, budget, bookings }) {
       <div className="budget-card">
         {budget.amount > 0 ? <BudgetBar budget={budget} bookings={bookings} /> : (
           <p className="budget-hint">
-            No budget set for this trip. <Link to={`/trips/${tripId}/edit`}>Edit the trip</Link> to add one and
-            see how much is left.
+            {readOnly ? (
+              "No budget was set for this trip."
+            ) : (
+              <>
+                No budget set for this trip. <Link to={`/trips/${tripId}/edit`}>Edit the trip</Link> to add one and
+                see how much is left.
+              </>
+            )}
           </p>
         )}
       </div>
