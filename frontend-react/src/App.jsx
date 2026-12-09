@@ -12,6 +12,7 @@ import MyTrips from "./pages/MyTrips";
 import TripPage from "./pages/TripPage";
 import TripPlanner from "./pages/TripPlanner";
 import Wishlist from "./pages/Wishlist";
+import Bookings from "./pages/Bookings";
 
 // The "map" of the website: which URL shows which page.
 export default function App() {
@@ -33,7 +34,7 @@ export default function App() {
           <Route path="/trips/:id" element={<TripPage />} />
           <Route path="/trips/:id/edit" element={<TripPlanner key="edit" />} />
           <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/bookings" element={<Placeholder title="Bookings" />} />
+          <Route path="/bookings" element={<Bookings />} />
           <Route path="/assistant" element={<Placeholder title="Travel Assistant" />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Placeholder title="Settings" />} />

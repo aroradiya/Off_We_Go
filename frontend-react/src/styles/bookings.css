@@ -1,0 +1,421 @@
+/* The Bookings page. The sidebar, top bar and "+" button come from dashboard.css.
+   The booking form comes from trip.css. Everything here starts with "bk-" so it cannot clash. */
+
+/* page heading: 28px (the other pages keep their own size) */
+.dashboard-content .welcome-section h1 {
+    font-size: 28px;
+}
+
+/* ---------- category cards: 3 columns x 2 rows ---------- */
+
+.bk-categories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bk-category {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1px solid #e1e7f0;
+    border-radius: 12px;
+    font-family: inherit;
+    color: #17233c;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.bk-category:hover {
+    background: #f5f9ff;
+    border-color: #b9cdf0;
+}
+
+.bk-category.selected {
+    background: #eaf1ff;
+    border-color: #1764e8;
+}
+
+.bk-category-icon {
+    margin-bottom: 6px;
+    font-size: 27px;
+    line-height: 1;
+}
+
+.bk-category-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.bk-category-count {
+    font-size: 13px;
+    color: #7b8493;
+}
+
+.bk-category.selected .bk-category-count {
+    color: #124c9c;
+}
+
+/* ---------- search and filters: one row, search takes the most room ---------- */
+
+.bk-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap; /* only wraps when the screen is too narrow */
+    margin-bottom: 16px;
+}
+
+.bk-filters input,
+.bk-filters select,
+.bk-add-trip select {
+    padding: 11px 14px;
+    border: 1px solid #d8e0ec;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    color: #17233c;
+}
+
+.bk-filters input {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.bk-filters select {
+    flex: 0 0 170px;
+}
+
+/* ---------- summary chips ---------- */
+
+.bk-summary {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+
+.bk-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.bk-pill.blue {
+    background: #e3eeff;
+    color: #124c9c;
+}
+
+.bk-pill.green {
+    background: #e2f5e9;
+    color: #1f7a45;
+}
+
+.bk-pill.amber {
+    background: #fff1d6;
+    color: #9a6a00;
+}
+
+/* ---------- add booking ---------- */
+
+.bk-add {
+    margin-bottom: 26px;
+}
+
+.bk-add-trip {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.bk-add-trip span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #536987;
+}
+
+.bk-add-trip select {
+    width: 100%;
+    max-width: 440px;
+}
+
+/* ---------- category sections ---------- */
+
+.bk-group {
+    margin-bottom: 38px;
+}
+
+.bk-group h2 {
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e1e7f0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #17233c;
+}
+
+.bk-group h2 span {
+    font-weight: 600;
+    color: #7b8493;
+}
+
+/* ---------- one booking card ---------- */
+
+.bk-card {
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1px solid #e1e7f0;
+    border-radius: 10px;
+}
+
+.bk-card.cancelled .bk-card-top {
+    opacity: 0.65;
+}
+
+.bk-card.cancelled .bk-card-title {
+    text-decoration: line-through;
+}
+
+/* upper part: details on the left, status and cost on the right */
+
+.bk-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+}
+
+.bk-card-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e3eeff;
+    font-size: 21px;
+}
+
+.bk-card-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.bk-card-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #17233c;
+}
+
+.bk-card-provider,
+.bk-card-dates,
+.bk-card-notes,
+.bk-card-doc {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: #536987;
+}
+
+.bk-card-dates {
+    color: #7b8493;
+}
+
+.bk-card-notes {
+    font-size: 13px;
+    color: #7b8493;
+}
+
+.bk-card-doc a {
+    color: #1764e8;
+    text-decoration: none;
+}
+
+.bk-card-doc a:hover {
+    text-decoration: underline;
+}
+
+.bk-card-doc button {
+    margin-left: 10px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    color: #b42318;
+    cursor: pointer;
+}
+
+.bk-trip-tag {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f2f6fc;
+    font-size: 12px;
+    color: #536987;
+}
+
+.bk-card-side {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.bk-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* the little coloured dot before the status word */
+.bk-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.bk-status.booked {
+    background: #e2f5e9;
+    color: #1f7a45;
+}
+
+.bk-status.planned {
+    background: #fff1d6;
+    color: #9a6a00;
+}
+
+.bk-status.cancelled {
+    background: #fdecec;
+    color: #b42318;
+}
+
+.bk-card-cost {
+    font-size: 16px;
+    font-weight: 700;
+    color: #17233c;
+}
+
+/* lower part: a divider, then the labelled buttons */
+
+.bk-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid #edf0f5;
+}
+
+.bk-action {
+    padding: 7px 14px;
+    border: 1px solid #d8e0ec;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #17439a;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bk-action:hover {
+    background: #f0f5ff;
+}
+
+.bk-action:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.bk-action.danger {
+    color: #c0392b;
+}
+
+.bk-action.danger:hover {
+    background: #fdf2f1;
+}
+
+/* ---------- messages and small buttons ---------- */
+
+.bk-empty {
+    padding: 28px;
+    margin-bottom: 20px;
+    text-align: center;
+    background: #f7f9fc;
+    border: 1px dashed #cfd8e6;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #7b8493;
+}
+
+.bk-empty p {
+    margin: 0 0 12px;
+}
+
+.bk-empty p:last-child {
+    margin-bottom: 0;
+}
+
+.bk-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid #cfd8e6;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #17439a;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bk-btn.primary {
+    background: #1764e8;
+    border-color: #1764e8;
+    color: #ffffff;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 700px) {
+    .bk-categories {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .bk-filters select {
+        flex: 1 1 140px;
+    }
+
+    .bk-card-top {
+        flex-wrap: wrap;
+    }
+
+    .bk-card-main {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .bk-card-side {
+        flex-direction: row;
+        align-items: center;
+        margin-left: 58px;
+    }
+}

@@ -3,10 +3,10 @@ import { BOOKING_TYPES, CURRENCIES, STATUS_LABELS } from "../utils/bookings";
 
 // The form for adding a booking (existing = null) or editing one.
 // onSave receives the cleaned data and returns a promise; if it fails, the message shows here.
-export default function BookingForm({ existing, onSave, onCancel }) {
+export default function BookingForm({ existing, initialType, onSave, onCancel }) {
   // All the fields live in ONE state object. Cost is kept as text while typing.
   const [form, setForm] = useState({
-    type: existing?.type || "flight",
+    type: existing?.type || initialType || "flight",
     title: existing?.title || "",
     provider: existing?.provider || "",
     confirmationNumber: existing?.confirmationNumber || "",
