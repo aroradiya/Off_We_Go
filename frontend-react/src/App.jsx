@@ -9,6 +9,7 @@ import Placeholder from "./pages/Placeholder";
 import Profile from "./pages/Profile";
 import Signup from "./pages/Signup";
 import MyTrips from "./pages/MyTrips";
+import TripPage from "./pages/TripPage";
 import TripPlanner from "./pages/TripPlanner";
 
 // The "map" of the website: which URL shows which page.
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/explore/:slug" element={<Destination />} />
           <Route path="/trips" element={<MyTrips />} />
           <Route path="/trips/new" element={<TripPlanner key="new" />} />
+          <Route path="/trips/:id" element={<TripPage />} />
           <Route path="/trips/:id/edit" element={<TripPlanner key="edit" />} />
           <Route path="/wishlist" element={<Placeholder title="Wishlist" />} />
           <Route path="/bookings" element={<Placeholder title="Bookings" />} />

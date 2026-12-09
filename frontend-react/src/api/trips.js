@@ -14,6 +14,7 @@ function toTrip(trip) {
     interests: trip.interests || [],
     notes: trip.notes || "",
     coverUrl: trip.coverImage?.url || "",
+    itinerary: trip.itinerary || [], // NEW: the saved day-by-day plan
   };
 }
 
@@ -32,3 +33,18 @@ export async function getTrip(id) {
 export const createTrip = (body) => request("/trips", { method: "POST", body });
 
 export const updateTrip = (id, body) => request(tripPath(id), { method: "PUT", body });
+
+// NEW: replace the whole itinerary of a trip
+export const saveItinerary = (id, days) =>
+  request(tripPath(id) + "/itinerary", { method: "PUT", body: { itinerary: days } });
+
+// NEW: delete a trip (the backend also deletes its bookings)
+export const deleteTrip = (id) => request(tripPath(id), { method: "DELETE" });
+
+// NEW: upload or replace the cover photo
+export async function uploadTripCover(id, file) {
+  const formData = new FormData();
+  formData.append("cover", file); // the field name the backend (Multer) expects
+  const data = await request(tripPath(id) + "/cover", { method: "PUT", body: formData });
+  return toTrip(data.trip);
+}
