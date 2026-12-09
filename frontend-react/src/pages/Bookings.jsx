@@ -45,6 +45,7 @@ export default function Bookings() {
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(null); // { text, action } while the "Are you sure?" box is open
+  const [pastOpen, setPastOpen] = useState({}); // which "Completed ..." sections are expanded, e.g. { flight: true }
 
   // Trips that are not over yet come first (soonest first), then the finished ones (latest first)
   const orderedTrips = useMemo(() => {
@@ -73,23 +74,48 @@ export default function Bookings() {
     );
   }, [bookings, query, tripFilter, statusFilter]);
 
+  // Bookings of trips that have already ended are kept apart (a "Completed ..." section inside each category),
+  // so they do not mix with the live ones, the card counts or the totals.
+  // Exception: if you pick a completed trip in the trip filter, you clearly want to see it normally.
+  const pastTripIds = useMemo(
+    () => new Set(trips.filter((trip) => trip.endDate < todayString()).map((trip) => trip.id)),
+    [trips]
+  );
+  const showPastNormally = pastTripIds.has(tripFilter);
+
+  const currentMatching = useMemo(
+    () => (showPastNormally ? matching : matching.filter((booking) => !pastTripIds.has(booking.tripId))),
+    [matching, pastTripIds, showPastNormally]
+  );
+  const pastMatching = useMemo(
+    () => (showPastNormally ? [] : matching.filter((booking) => pastTripIds.has(booking.tripId))),
+    [matching, pastTripIds, showPastNormally]
+  );
+
   const counts = useMemo(() => {
-    const result = { all: matching.length };
-    matching.forEach((booking) => {
+    const result = { all: currentMatching.length };
+    currentMatching.forEach((booking) => {
       const key = categoryOf(booking);
       result[key] = (result[key] || 0) + 1;
     });
     return result;
-  }, [matching]);
+  }, [currentMatching]);
 
   // then the selected category
-  const shown = category === "all" ? matching : matching.filter((booking) => categoryOf(booking) === category);
+  const inCategory = (booking) => category === "all" || categoryOf(booking) === category;
+  const shown = currentMatching.filter(inCategory);
+  const pastShown = pastMatching.filter(inCategory);
 
-  // "All" = one block per category; a single category = one block
+  // "All" = one block per category; a single category = one block.
+  // Each block has its current bookings and, separately, the completed ones of that category (latest first).
   const groups = CATEGORIES.slice(1)
     .filter((item) => category === "all" || item.key === category)
-    .map((item) => ({ category: item, items: shown.filter((booking) => categoryOf(booking) === item.key) }))
-    .filter((group) => group.items.length > 0);
+    .map((item) => ({
+      category: item,
+      items: shown.filter((booking) => categoryOf(booking) === item.key),
+      pastItems: pastShown.filter((booking) => categoryOf(booking) === item.key).reverse(),
+    }))
+    .filter((group) => group.items.length > 0 || group.pastItems.length > 0);
 
   const totals = totalsByCurrency(shown); // cancelled bookings are not counted
   const hasFilters = query.trim() !== "" || tripFilter !== "" || statusFilter !== "" || category !== "all";
@@ -143,6 +169,48 @@ export default function Bookings() {
     const { action } = confirm;
     setConfirm(null);
     action();
+  }
+
+  function togglePast(key) {
+    setPastOpen((previous) => ({ ...previous, [key]: !previous[key] }));
+  }
+
+  // "Completed flights", "Completed stays", ... "Completed other bookings"
+  function completedLabel(item) {
+    return item.key === "other" ? "Completed other bookings" : "Completed " + item.label.toLowerCase();
+  }
+
+  // One booking: either its card or, while you edit it, its form. "past" = a completed trip's booking.
+  function renderBooking(booking, past) {
+    if (editing?.id === booking.id) {
+      // the card turns into its edit form
+      return <BookingForm key={booking.id} existing={booking} onSave={handleSave} onCancel={() => setEditing(null)} />;
+    }
+
+    return (
+      <BookingRow
+        key={booking.id}
+        booking={booking}
+        past={past}
+        category={CATEGORIES.find((item) => item.key === categoryOf(booking))}
+        tripName={tripNames[booking.tripId] || "Trip"}
+        busy={busyId === booking.id}
+        onEdit={() => openEdit(booking)}
+        onAttach={(file) => run(booking.id, () => attachDocument(booking, file))}
+        onDelete={() =>
+          setConfirm({
+            text: `Delete the booking "${booking.title}"?`,
+            action: () => run(booking.id, () => remove(booking)),
+          })
+        }
+        onRemoveDocument={() =>
+          setConfirm({
+            text: `Remove the document from "${booking.title}"?`,
+            action: () => run(booking.id, () => removeDocument(booking)),
+          })
+        }
+      />
+    );
   }
 
   const ready = status === "ready";
@@ -257,10 +325,16 @@ export default function Bookings() {
             </div>
           )}
 
-          {bookings.length > 0 && shown.length === 0 && (
+          {bookings.length > 0 && shown.length === 0 && pastShown.length === 0 && (
             <div className="bk-empty">
               <p>No bookings match your filters.</p>
               {hasFilters && <button type="button" className="bk-btn" onClick={clearFilters}>Clear filters</button>}
+            </div>
+          )}
+
+          {bookings.length > 0 && shown.length === 0 && pastShown.length > 0 && (
+            <div className="bk-empty">
+              <p>No current bookings match your filters. Matches from completed trips are in the "Completed" sections below.</p>
             </div>
           )}
 
@@ -270,33 +344,29 @@ export default function Bookings() {
                 {group.category.icon} {group.category.label} <span>({group.items.length})</span>
               </h2>
 
-              {group.items.map((booking) =>
-                editing?.id === booking.id ? (
-                  // the row turns into its edit form
-                  <BookingForm key={booking.id} existing={booking} onSave={handleSave} onCancel={() => setEditing(null)} />
-                ) : (
-                  <BookingRow
-                    key={booking.id}
-                    booking={booking}
-                    category={group.category}
-                    tripName={tripNames[booking.tripId] || "Trip"}
-                    busy={busyId === booking.id}
-                    onEdit={() => openEdit(booking)}
-                    onAttach={(file) => run(booking.id, () => attachDocument(booking, file))}
-                    onDelete={() =>
-                      setConfirm({
-                        text: `Delete the booking "${booking.title}"?`,
-                        action: () => run(booking.id, () => remove(booking)),
-                      })
-                    }
-                    onRemoveDocument={() =>
-                      setConfirm({
-                        text: `Remove the document from "${booking.title}"?`,
-                        action: () => run(booking.id, () => removeDocument(booking)),
-                      })
-                    }
-                  />
-                )
+              {group.items.map((booking) => renderBooking(booking, false))}
+
+              {/* completed trips' bookings of THIS category: collapsed, muted, and not in the totals */}
+              {group.pastItems.length > 0 && (
+                <div className="bk-past">
+                  <button
+                    type="button"
+                    className="bk-past-toggle"
+                    aria-expanded={Boolean(pastOpen[group.category.key])}
+                    onClick={() => togglePast(group.category.key)}
+                  >
+                    <span>
+                      🕓 {completedLabel(group.category)} <em>({group.pastItems.length})</em>
+                    </span>
+                    <small>{pastOpen[group.category.key] ? "Hide ▴" : "Show ▾"}</small>
+                  </button>
+
+                  {pastOpen[group.category.key] && (
+                    <div className="bk-past-list">
+                      {group.pastItems.map((booking) => renderBooking(booking, true))}
+                    </div>
+                  )}
+                </div>
               )}
             </section>
           ))}

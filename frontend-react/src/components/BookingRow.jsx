@@ -2,10 +2,10 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { STATUS_LABELS, formatDay, formatMoney } from "../utils/bookings";
 
-// One booking on the Bookings page, as a card with two parts:
+// One booking on the Bookings page, as a card with two parts ("past" = it belongs to a completed trip, shown muted):
 // the details on top and the labelled action buttons below.
 // It only draws the booking; the page decides what the buttons actually do.
-export default function BookingRow({ booking, category, tripName, busy, onEdit, onDelete, onAttach, onRemoveDocument }) {
+export default function BookingRow({ booking, category, tripName, past = false, busy, onEdit, onDelete, onAttach, onRemoveDocument }) {
   const fileInput = useRef(null);
 
   const dates =
@@ -20,7 +20,7 @@ export default function BookingRow({ booking, category, tripName, busy, onEdit, 
   const hasDocument = booking.documentUrl.startsWith("https://");
 
   return (
-    <div className={"bk-card" + (booking.status === "cancelled" ? " cancelled" : "")}>
+    <div className={"bk-card" + (booking.status === "cancelled" ? " cancelled" : "") + (past ? " past" : "")}>
       <div className="bk-card-top">
         <span className="bk-card-icon" title={category.label}>{category.icon}</span>
 
@@ -39,7 +39,7 @@ export default function BookingRow({ booking, category, tripName, busy, onEdit, 
             </p>
           )}
 
-          <span className="bk-trip-tag">Trip: {tripName}</span>
+          <span className="bk-trip-tag">Trip: {tripName}{past ? " · Completed" : ""}</span>
         </div>
 
         <div className="bk-card-side">
