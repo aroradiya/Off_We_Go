@@ -1,0 +1,100 @@
+/* Extras for the Settings page. The cards, fields and buttons come from profile.css (the pf- classes). */
+
+/* the °C / °F switch */
+.st-segment {
+    display: inline-flex;
+    border: 1px solid #d8e0ec;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.st-segment button {
+    padding: 9px 20px;
+    border: none;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    color: #17233c;
+    cursor: pointer;
+}
+
+.st-segment button + button {
+    border-left: 1px solid #d8e0ec;
+}
+
+.st-segment button.selected {
+    background: #eaf1ff;
+    color: #124c9c;
+    font-weight: 600;
+}
+
+.st-segment button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.st-segment-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #536987;
+}
+
+.st-saved {
+    margin: 12px 0 0;
+}
+
+/* the danger zone */
+
+.pf-card.st-danger {
+    border-color: #f1c9c4;
+}
+
+.st-danger h2 {
+    color: #b42318;
+}
+
+.st-warning {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: #fdf2f1;
+    border: 1px solid #f1c9c4;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #7a271a;
+}
+
+.st-warning ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
+.photo-btn.st-delete {
+    background: #d93636;
+    border: 1px solid #d93636;
+    color: #ffffff;
+}
+
+.photo-btn.st-delete:hover {
+    background: #c02a2a;
+}
+
+/* two buttons next to each other in a card */
+.st-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* a plain (neutral) photo-btn, used for Cancel and Log out */
+.photo-btn:not(.primary):not(.danger):not(.st-delete) {
+    background: #ffffff;
+    border: 1px solid #d8e0ec;
+    color: #17233c;
+}
+
+.photo-btn:not(.primary):not(.danger):not(.st-delete):hover {
+    background: #f5f9ff;
+}

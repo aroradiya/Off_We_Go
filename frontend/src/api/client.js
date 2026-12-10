@@ -191,3 +191,25 @@ export const addToWishlist = (slug) => request("/wishlist", { method: "POST", bo
 
 export const removeFromWishlist = (slug) =>
   request("/wishlist/" + encodeURIComponent(slug), { method: "DELETE" });
+
+// ---------- profile and settings (Profile and Settings pages) ----------
+
+// The three calls below return the updated user, so the page can show it straight away.
+export async function updateProfile(changes) {
+  const data = await request("/auth/me", { method: "PUT", body: changes });
+  return data.user;
+}
+
+export async function updateSettings(changes) {
+  const data = await request("/auth/me/settings", { method: "PUT", body: changes });
+  return data.user;
+}
+
+export const changePassword = (currentPassword, newPassword) =>
+  request("/auth/me/password", { method: "PUT", body: { currentPassword, newPassword } });
+
+// A copy of all my data, as one object
+export const exportMyData = () => request("/auth/me/export");
+
+// Deletes the account for good. The password is asked again as a safety check.
+export const deleteAccount = (password) => request("/auth/me", { method: "DELETE", body: { password } });

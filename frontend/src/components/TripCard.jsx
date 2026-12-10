@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getWeather } from "../api/client";
+import { useAuth } from "../context/auth";
 import { formatDate, todayString, tripStatus, weatherLine } from "../utils/trips";
+import { userTemperatureUnit } from "../utils/userPrefs";
 
 const FALLBACK_COVER =
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=700&q=85";
 
 // One trip on the dashboard. It receives a trip and fetches its own weather line.
 export default function TripCard({ trip }) {
-  const [weather, setWeather] = useState("");
+  const { user } = useAuth();
+  const [weatherData, setWeatherData] = useState(null); // what the server sent (always in °C)
   const status = tripStatus(trip); // "Ongoing", "Upcoming" or "Completed"
 
   useEffect(() => {
@@ -19,7 +22,7 @@ export default function TripCard({ trip }) {
 
     getWeather(trip.destination)
       .then((data) => {
-        if (!cancelled) setWeather(weatherLine(data, trip));
+        if (!cancelled) setWeatherData(data);
       })
       .catch(() => {}); // weather is a bonus: on failure the card just has no weather line
 
@@ -27,6 +30,9 @@ export default function TripCard({ trip }) {
       cancelled = true;
     };
   }, [trip]);
+
+  // shown in the unit chosen in Settings
+  const weather = weatherData ? weatherLine(weatherData, trip, userTemperatureUnit(user)) : "";
 
   return (
     <Link className="trip-card" to={"/trips/" + trip.id}>

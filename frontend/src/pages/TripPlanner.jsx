@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getDestinations } from "../api/client";
 import { createTrip, getTrip, updateTrip } from "../api/trips";
+import { useAuth } from "../context/auth";
 import usePageStyles from "../hooks/usePageStyles";
 import plannerCss from "../styles/planner.css?inline";
 import { isTripCompleted } from "../utils/completed";
+import { INTERESTS } from "../utils/interests";
+import { currencySymbol, userCurrency, userPreferences } from "../utils/userPrefs";
 
 const STEPS = ["Destination", "Dates", "Travellers", "Preferences"];
 
@@ -18,15 +21,6 @@ const POPULAR = [
 ];
 
 const FALLBACK_NAMES = ["Manali", "Goa", "Dubai", "Paris", "Bali", "Kerala", "Jaipur", "London"];
-
-const INTERESTS = [
-  ["Nature", "🌲"],
-  ["Food", "🍴"],
-  ["Adventure", "🏔"],
-  ["History", "🏛"],
-  ["Shopping", "🛍"],
-  ["Nightlife", "🌙"],
-];
 
 function goTo(step) {
   document.getElementById(`step-${step}`)?.scrollIntoView({ behavior: "smooth" });
@@ -58,6 +52,8 @@ export default function TripPlanner() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const prefs = userPreferences(user); // new trips start from the Profile preferences
 
   const preset = id ? "" : (params.get("destination") || "").trim().slice(0, 100);
 
@@ -65,10 +61,11 @@ export default function TripPlanner() {
     destination: preset,
     startDate: "",
     endDate: "",
-    adults: 1,
-    children: 0,
+    adults: prefs.adults,
+    children: prefs.children,
     budget: "",
-    interests: [],
+    currency: userCurrency(user), // the default currency chosen in Settings (an existing trip keeps its own)
+    interests: [...prefs.interests],
     notes: "",
   });
   const [search, setSearch] = useState(preset);
@@ -107,6 +104,7 @@ export default function TripPlanner() {
           adults: trip.adults,
           children: trip.children,
           budget: trip.budgetAmount || "",
+          currency: trip.currency,
           interests: trip.interests,
           notes: trip.notes,
         });
@@ -172,10 +170,13 @@ export default function TripPlanner() {
       endDate: form.endDate,
       adults: form.adults,
       children: form.children,
-      budget: { amount: Number(form.budget), currency: "INR" },
+      budget: { amount: Number(form.budget), currency: form.currency },
       interests: form.interests,
       notes: form.notes,
     };
+
+    // a new trip starts from your home city (set on the Profile page)
+    if (!id && prefs.homeCity) body.origin = prefs.homeCity;
 
     setSaving(true);
     setError({ step: -1, text: "" });
@@ -313,7 +314,7 @@ export default function TripPlanner() {
 
       <section id="step-3" className="planner-section">
         <h2>What are your preferences?</h2>
-        <label htmlFor="budget">Total budget (₹)</label>
+        <label htmlFor="budget">Total budget ({currencySymbol(form.currency)})</label>
         <input
           id="budget"
           type="number"

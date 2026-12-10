@@ -9,6 +9,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 import Signup from "./pages/Signup";
 import MyTrips from "./pages/MyTrips";
 import TripPage from "./pages/TripPage";
@@ -39,7 +40,7 @@ export default function App() {
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/assistant" element={<Placeholder title="Travel Assistant" />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/settings" element={<Placeholder title="Settings" />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>
 

@@ -11,6 +11,20 @@ const userSchema = new mongoose.Schema(
             url: { type: String, default: "" },
             publicId: { type: String, default: "" },
         },
+
+        // Travel preferences (Profile page). The trip planner starts from these.
+        preferences: {
+            interests: { type: [String], default: [] },
+            adults: { type: Number, min: 1, max: 50, default: 1 },
+            children: { type: Number, min: 0, max: 50, default: 0 },
+            homeCity: { type: String, trim: true, maxlength: 100, default: "" },
+        },
+
+        // How the app behaves for this user (Settings page)
+        settings: {
+            currency: { type: String, trim: true, uppercase: true, maxlength: 3, default: "INR" },
+            temperatureUnit: { type: String, enum: ["celsius", "fahrenheit"], default: "celsius" },
+        },
     },
     { timestamps: true }
 );

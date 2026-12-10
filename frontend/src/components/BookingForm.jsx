@@ -1,9 +1,13 @@
 import { useState } from "react";
+import { useAuth } from "../context/auth";
 import { BOOKING_TYPES, CURRENCIES, STATUS_LABELS } from "../utils/bookings";
+import { userCurrency } from "../utils/userPrefs";
 
 // The form for adding a booking (existing = null) or editing one.
 // onSave receives the cleaned data and returns a promise; if it fails, the message shows here.
 export default function BookingForm({ existing, initialType, onSave, onCancel }) {
+  const { user } = useAuth();
+
   // All the fields live in ONE state object. Cost is kept as text while typing.
   const [form, setForm] = useState({
     type: existing?.type || initialType || "flight",
@@ -13,7 +17,7 @@ export default function BookingForm({ existing, initialType, onSave, onCancel })
     startDate: existing?.startDate || "",
     endDate: existing?.endDate || "",
     cost: existing && existing.cost > 0 ? String(existing.cost) : "",
-    currency: existing?.currency || "INR",
+    currency: existing?.currency || userCurrency(user), // new bookings start with the currency chosen in Settings
     status: existing?.status || "booked",
     notes: existing?.notes || "",
   });

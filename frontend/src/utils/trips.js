@@ -65,14 +65,20 @@ export function weatherInfo(code) {
 // The one line shown on a trip card:
 //  - forecast for the first day, if the trip starts later and the forecast covers that day
 //  - otherwise the weather right now
-export function weatherLine(weather, trip) {
+// The backend always sends °C. This shows it in the unit the user chose in Settings.
+function showTemp(celsius, unit) {
+  return unit === "fahrenheit" ? Math.round((celsius * 9) / 5 + 32) : celsius;
+}
+
+export function weatherLine(weather, trip, unit = "celsius") {
+  const suffix = unit === "fahrenheit" ? "°F" : "°C";
   const forecastDay = (weather.daily || []).find((day) => day.date === trip.startDate);
 
   if (trip.startDate > todayString() && forecastDay) {
     const info = weatherInfo(forecastDay.code);
-    return `${info.icon} ${info.label} · ${forecastDay.min}° / ${forecastDay.max}°C`;
+    return `${info.icon} ${info.label} · ${showTemp(forecastDay.min, unit)}° / ${showTemp(forecastDay.max, unit)}${suffix}`;
   }
 
   const info = weatherInfo(weather.code);
-  return `${info.icon} Now ${weather.temp}°C · ${info.label}`;
+  return `${info.icon} Now ${showTemp(weather.temp, unit)}${suffix} · ${info.label}`;
 }
