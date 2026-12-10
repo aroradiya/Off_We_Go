@@ -5,6 +5,7 @@ import Bookings from "./pages/Bookings";
 import Dashboard from "./pages/Dashboard";
 import Destination from "./pages/Destination";
 import Explore from "./pages/Explore";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 import Profile from "./pages/Profile";
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <Routes>
       {/* public pages */}
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
 

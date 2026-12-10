@@ -10,7 +10,7 @@ const NOTHING_SAVED = []; // one shared empty list, so the value does not change
 async function moveOldWishlist(userKey, slugs) {
   const oldKey = "offwegoWishlist:" + userKey;
 
-  let old = [];
+  let old;
   try {
     const list = JSON.parse(localStorage.getItem(oldKey) || "[]");
     old = Array.isArray(list) ? list.filter((item) => typeof item === "string") : [];
