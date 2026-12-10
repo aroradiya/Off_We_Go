@@ -13,6 +13,7 @@ const bookingRoutes = require("./routes/bookings");
 const destinationRoutes = require("./routes/destinations");
 const weatherRoutes = require("./routes/weather");
 const wishlistRoutes = require("./routes/wishlistroute");
+const assistantRoutes = require("./routes/assistant");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -40,6 +41,7 @@ app.use("/api/trips/:tripId/bookings", bookingRoutes);
 app.use("/api/destinations", destinationRoutes);
 app.use("/api/weather", weatherRoutes);
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 // 404 + central error handler (Express 5 forwards async errors here automatically)
 app.use((req, res) => {

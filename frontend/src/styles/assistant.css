@@ -1,0 +1,24 @@
+.assistant { display: flex; flex-direction: column; height: calc(100vh - 70px); max-width: 860px; margin: 0 auto; padding: 24px 24px 20px; }
+.assistant .assistant-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.assistant .assistant-head h1 { font-size: 28px; color: #17233c; }
+.assistant .assistant-head p { color: #687386; font-size: 14px; }
+.assistant .assistant-new { padding: 9px 16px; border-radius: 8px; border: 1px solid #d7e0ec; background: #fff; color: #17439a; font-weight: 600; cursor: pointer; }
+.assistant .assistant-chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #fff; border: 1px solid #e7ebf1; border-radius: 12px; }
+.assistant .assistant-empty { margin: auto; text-align: center; color: #687386; }
+.assistant .assistant-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.assistant .assistant-suggestions button { padding: 10px 14px; border-radius: 20px; border: 1px solid #d8e1ed; background: #fff; color: #1764e8; cursor: pointer; font: inherit; font-size: 14px; }
+.assistant .assistant-suggestions button:hover { background: #eaf1ff; }
+.assistant .assistant-bubble { max-width: 80%; padding: 11px 15px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; font-size: 15px; }
+.assistant .assistant-bubble.from-user { align-self: flex-end; background: #1764e8; color: #fff; border-bottom-right-radius: 4px; }
+.assistant .assistant-bubble.from-bot { align-self: flex-start; background: #f1f5fb; color: #17233c; border-bottom-left-radius: 4px; }
+.assistant .assistant-bubble.typing { color: #687386; }
+.assistant .assistant-error { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: #fdecec; color: #b42318; font-size: 14px; }
+.assistant .assistant-error button { padding: 6px 12px; border-radius: 6px; border: 1px solid #b42318; background: #fff; color: #b42318; cursor: pointer; }
+.assistant .assistant-form { display: flex; gap: 10px; margin-top: 14px; }
+.assistant .assistant-form textarea { flex: 1; resize: none; padding: 12px 14px; border: 1px solid #d7e0ec; border-radius: 10px; font: inherit; font-size: 15px; max-height: 120px; }
+.assistant .assistant-form button { padding: 0 22px; border: 0; border-radius: 10px; background: #1764e8; color: #fff; font-weight: 600; cursor: pointer; }
+.assistant .assistant-form button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 700px) {
+  .assistant { padding: 16px 12px; }
+  .assistant .assistant-bubble { max-width: 92%; }
+}

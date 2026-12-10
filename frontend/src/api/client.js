@@ -213,3 +213,10 @@ export const exportMyData = () => request("/auth/me/export");
 
 // Deletes the account for good. The password is asked again as a safety check.
 export const deleteAccount = (password) => request("/auth/me", { method: "DELETE", body: { password } });
+
+// ---------- travel assistant ----------
+
+export async function askAssistant(messages) {
+  const data = await request("/assistant", { method: "POST", body: { messages } });
+  return data.reply;
+}

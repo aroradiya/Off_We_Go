@@ -7,7 +7,6 @@ import Destination from "./pages/Destination";
 import Explore from "./pages/Explore";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import Placeholder from "./pages/Placeholder";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import Signup from "./pages/Signup";
@@ -15,6 +14,7 @@ import MyTrips from "./pages/MyTrips";
 import TripPage from "./pages/TripPage";
 import TripPlanner from "./pages/TripPlanner";
 import Wishlist from "./pages/Wishlist";
+import Assistant from "./pages/Assistant";
 
 // The "map" of the website: which URL shows which page.
 export default function App() {
@@ -38,7 +38,7 @@ export default function App() {
           <Route path="/trips/:id/edit" element={<TripPlanner key="edit" />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/bookings" element={<Bookings />} />
-          <Route path="/assistant" element={<Placeholder title="Travel Assistant" />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
