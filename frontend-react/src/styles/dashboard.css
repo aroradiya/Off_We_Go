@@ -603,3 +603,20 @@ body {
 .trip-weather:empty {
     display: none;
 }
+
+.home-link {
+    text-decoration: none;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid #dce4ef;
+    border-radius: 8px;
+    background: #fff;
+    transition: background 0.15s, color 0.15s;
+}
+
+.home-link:hover {
+    background: #f1f5f9;
+    color: #123b78;
+}

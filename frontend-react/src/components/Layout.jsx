@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import usePageStyles from "../hooks/usePageStyles";
 import baseCss from "../styles/base.css?inline";
@@ -69,7 +69,8 @@ export default function Layout() {
 
       <main className="main-content">
         <header className="topbar">
-          <div></div>
+          {/* back to the public landing page */}
+          <Link to="/" className="home-link">← Home</Link>
           <div className="topbar-right">
             <div className="profile-avatar">
               {showPicture ? (
