@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { askAssistant } from "../api/client";
+import { useAuth } from "../context/auth";
 import usePageStyles from "../hooks/usePageStyles";
 import assistantCss from "../styles/assistant.css?inline";
 
@@ -10,15 +11,48 @@ const SUGGESTIONS = [
   "Best time to visit Kerala?",
 ];
 
+const MAX_SAVED = 30;
+const UNANSWERED = "Your last question did not get an answer.";
+
+function loadChat(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(
+      (item) => item && (item.role === "user" || item.role === "assistant") && typeof item.text === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveChat(key, messages) {
+  try {
+    if (messages.length) localStorage.setItem(key, JSON.stringify(messages.slice(-MAX_SAVED)));
+    else localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}
+
 export default function Assistant() {
   usePageStyles([assistantCss]);
 
-  const [messages, setMessages] = useState([]);
+  const { user } = useAuth();
+  const storageKey = `offwego:assistant:${user._id}`;
+
+  const [messages, setMessages] = useState(() => loadChat(storageKey));
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    const saved = loadChat(storageKey);
+    return saved.length && saved[saved.length - 1].role === "user" ? UNANSWERED : "";
+  });
   const bottomRef = useRef(null);
 
+  useEffect(() => {
+  saveChat(storageKey, messages);
+  }, [storageKey, messages]);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending, error]);
