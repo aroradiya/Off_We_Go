@@ -262,7 +262,7 @@ Potential future enhancements include:
 
 ## Contributing
 
-Contributions, bug reports and feature suggestions are welcome. Open an issue to discuss substantial changes, create a feature branch, and submit a pull request with a clear description of your changes. Keep credentials out of commits and run the frontend lint and build commands before submitting.
+Contributions, bug reports and feature suggestions are welcome. Open an issue to discuss substantial change, create a feature branch, and submit a pull request with a clear description of your changes. Keep credentials out of commits and run the frontend lint and build commands before submitting.
 
 ---
 
